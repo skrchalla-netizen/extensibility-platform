@@ -42,4 +42,6 @@ spring.datasource.password=extensibility
 
 Flyway applies SQL files from `src/main/resources/db/migration`. Actuator is served under `/actuator`.
 
-`./mvnw test` loads the full application context, so it needs that same database.
+`GET /metadata/objects/Opportunity` returns the Opportunity definition from `src/main/resources/metadata/Opportunity.json`, with any custom attributes stored in the `customization` table appended to `attributes`.
+
+`./mvnw test` uses an in-memory H2 database. Running the application still requires PostgreSQL.

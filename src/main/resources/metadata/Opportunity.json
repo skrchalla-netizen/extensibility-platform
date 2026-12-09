@@ -1,0 +1,60 @@
+{
+  "objectName": "Opportunity",
+  "displayLabel": "Opportunity",
+  "tableName": "opportunity",
+  "primaryKey": "OpportunityId",
+  "attributes": [
+    {
+      "name": "OpportunityId",
+      "columnName": "opportunity_id",
+      "displayLabel": "Opportunity ID",
+      "dataType": "LONG",
+      "mandatory": true,
+      "generated": true,
+      "custom": false
+    },
+    {
+      "name": "Name",
+      "columnName": "name",
+      "displayLabel": "Opportunity Name",
+      "dataType": "STRING",
+      "mandatory": true,
+      "custom": false
+    },
+    {
+      "name": "Amount",
+      "columnName": "amount",
+      "displayLabel": "Amount",
+      "dataType": "DECIMAL",
+      "mandatory": false,
+      "custom": false
+    },
+    {
+      "name": "Status",
+      "columnName": "status",
+      "displayLabel": "Status",
+      "dataType": "STRING",
+      "mandatory": true,
+      "custom": false
+    },
+    {
+      "name": "CloseDate",
+      "columnName": "close_date",
+      "displayLabel": "Close Date",
+      "dataType": "DATE",
+      "mandatory": false,
+      "custom": false
+    }
+  ],
+  "extensionColumns": [
+    {"columnName": "ext_str_001", "dataType": "STRING"},
+    {"columnName": "ext_str_002", "dataType": "STRING"},
+    {"columnName": "ext_str_003", "dataType": "STRING"},
+    {"columnName": "ext_num_001", "dataType": "DECIMAL"},
+    {"columnName": "ext_num_002", "dataType": "DECIMAL"},
+    {"columnName": "ext_num_003", "dataType": "DECIMAL"},
+    {"columnName": "ext_date_001", "dataType": "DATE"},
+    {"columnName": "ext_date_002", "dataType": "DATE"},
+    {"columnName": "ext_date_003", "dataType": "DATE"}
+  ]
+}
