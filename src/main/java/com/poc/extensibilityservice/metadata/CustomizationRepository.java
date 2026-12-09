@@ -22,7 +22,7 @@ public class CustomizationRepository {
 	public List<AttributeDefinition> findByObjectName(String objectName) {
 		return this.jdbcTemplate.query("""
 				SELECT attribute_name, column_name, display_label, data_type, mandatory
-				FROM customization
+				FROM attribute_customization
 				WHERE object_name = ?
 				ORDER BY attribute_name
 				""", (rs, rowNum) -> new AttributeDefinition(
@@ -38,7 +38,7 @@ public class CustomizationRepository {
 	@Transactional
 	public void save(String objectName, AttributeDefinition attribute) {
 		int updated = this.jdbcTemplate.update("""
-				UPDATE customization
+				UPDATE attribute_customization
 				SET column_name = ?, display_label = ?, data_type = ?, mandatory = ?
 				WHERE object_name = ? AND attribute_name = ?
 				""",
@@ -50,7 +50,7 @@ public class CustomizationRepository {
 				attribute.name());
 		if (updated == 0) {
 			this.jdbcTemplate.update("""
-					INSERT INTO customization
+					INSERT INTO attribute_customization
 						(object_name, attribute_name, column_name, display_label, data_type, mandatory)
 					VALUES (?, ?, ?, ?, ?, ?)
 					""",
