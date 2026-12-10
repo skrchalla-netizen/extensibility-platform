@@ -38,19 +38,27 @@ public class ObjectMetadataService {
 	}
 
 	public AttributeDefinition createAttribute(String objectName, CreateAttributeRequest request) {
+		String name = request.name();
+		if (name == null || !name.matches("^[A-Za-z][A-Za-z0-9_]*$")) {
+    			throw new IllegalArgumentException(
+            			"Invalid attribute name. Attribute names must start "
+            			+ "with a letter and contain only letters, "
+            			+ "numbers and underscores.");
+			}
 		ObjectDefinition base = this.baseMetadataRepository.load(objectName);
 		List<AttributeDefinition> existing = new ArrayList<>(base.attributes());
 		existing.addAll(this.customizationRepository.findByObjectName(objectName));
+                String attributeName = request.name().endsWith("_c") ? request.name() : request.name() + "_c";
 		boolean nameTaken = existing.stream()
-				.anyMatch((attribute) -> attribute.name().equals(request.name()));
+				.anyMatch((attribute) -> attribute.name().equals(attributeName));
 		if (nameTaken) {
-			throw new AttributeConflictException("Attribute " + request.name() + " is already defined");
+			throw new AttributeConflictException("Attribute " + attributeName + " is already defined");
 		}
 		List<String> usedColumns = existing.stream().map(AttributeDefinition::columnName).toList();
 		ExtensionColumn column = this.columnAllocator.allocate(request.dataType(), base.extensionColumns(),
 				usedColumns);
 		AttributeDefinition created = new AttributeDefinition(
-				request.name(),
+				attributeName,
 				column.columnName(),
 				request.displayLabel(),
 				request.dataType(),

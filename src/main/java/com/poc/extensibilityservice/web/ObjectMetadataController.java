@@ -56,4 +56,12 @@ public class ObjectMetadataController {
 		return problem;
 	}
 
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ProblemDetail invalidArgument(IllegalArgumentException ex) {
+    		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            		HttpStatus.BAD_REQUEST, ex.getMessage());
+    		problem.setTitle("Invalid request");
+    		return problem;
+	}
+
 }
