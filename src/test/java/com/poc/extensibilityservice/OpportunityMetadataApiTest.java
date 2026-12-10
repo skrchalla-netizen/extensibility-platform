@@ -51,7 +51,7 @@ class OpportunityMetadataApiTest {
 						{"name":"Priority","displayLabel":"Priority","dataType":"STRING","mandatory":false}
 						"""))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.name").value("Priority"))
+			.andExpect(jsonPath("$.name").value("Priority_c"))
 			.andExpect(jsonPath("$.columnName").value("ext_str_001"))
 			.andExpect(jsonPath("$.displayLabel").value("Priority"))
 			.andExpect(jsonPath("$.dataType").value("STRING"))
@@ -77,19 +77,20 @@ class OpportunityMetadataApiTest {
 
 		this.mockMvc.perform(get("/metadata/objects/Opportunity"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.attributes[?(@.name=='Priority')].columnName").value("ext_str_001"))
-			.andExpect(jsonPath("$.attributes[?(@.name=='Region')].mandatory").value(true))
-			.andExpect(jsonPath("$.attributes[?(@.name=='Score')].dataType").value("DECIMAL"));
+			.andExpect(jsonPath("$.attributes[?(@.name=='Priority_c')].columnName").value("ext_str_001"))
+			.andExpect(jsonPath("$.attributes[?(@.name=='Region_c')].mandatory").value(true))
+			.andExpect(jsonPath("$.attributes[?(@.name=='Score_c')].dataType").value("DECIMAL"));
 	}
 
 	@Test
-	void postRejectsNamesAlreadyUsedByStandardOrCustomAttributes() throws Exception {
+	void postSuffixesCustomNamesAndRejectsDuplicates() throws Exception {
 		this.mockMvc.perform(post("/metadata/objects/Opportunity/attributes")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"name":"Amount","displayLabel":"Amount","dataType":"DECIMAL","mandatory":false}
 						"""))
-			.andExpect(status().isConflict());
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.name").value("Amount_c"));
 
 		this.mockMvc.perform(post("/metadata/objects/Opportunity/attributes")
 				.contentType(MediaType.APPLICATION_JSON)

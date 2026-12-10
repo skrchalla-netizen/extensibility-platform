@@ -91,13 +91,13 @@ class BusinessDataApiTest {
 						{
 						  "Name": "Northwind",
 						  "Status": "Open",
-						  "Priority": "High",
-						  "Score": 8.5
+						  "Priority_c": "High",
+						  "Score_c": 8.5
 						}
 						"""))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.Priority").value("High"))
-			.andExpect(jsonPath("$.Score").value(8.5))
+			.andExpect(jsonPath("$.Priority_c").value("High"))
+			.andExpect(jsonPath("$.Score_c").value(8.5))
 			.andExpect(jsonPath("$.Amount").value(nullValue()))
 			.andExpect(jsonPath("$.ext_str_001").doesNotExist())
 			.andExpect(jsonPath("$.ext_num_001").doesNotExist())
@@ -113,8 +113,8 @@ class BusinessDataApiTest {
 
 		this.mockMvc.perform(get("/data/Opportunity/{id}", id))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.Priority").value("High"))
-			.andExpect(jsonPath("$.Score").value(8.5));
+			.andExpect(jsonPath("$.Priority_c").value("High"))
+			.andExpect(jsonPath("$.Score_c").value(8.5));
 	}
 
 	@Test
@@ -204,7 +204,7 @@ class BusinessDataApiTest {
 						{"Name":"Acme","Status":"Open"}
 						"""))
 			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.detail").value("Attribute Region is mandatory"));
+			.andExpect(jsonPath("$.detail").value("Attribute Region_c is mandatory"));
 	}
 
 }
