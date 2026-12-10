@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Reads and persists custom attribute metadata in PostgreSQL.
@@ -35,32 +34,18 @@ public class CustomizationRepository {
 				true), objectName);
 	}
 
-	@Transactional
-	public void save(String objectName, AttributeDefinition attribute) {
-		int updated = this.jdbcTemplate.update("""
-				UPDATE attribute_customization
-				SET column_name = ?, display_label = ?, data_type = ?, mandatory = ?
-				WHERE object_name = ? AND attribute_name = ?
+	public void insert(String objectName, AttributeDefinition attribute) {
+		this.jdbcTemplate.update("""
+				INSERT INTO attribute_customization
+					(object_name, attribute_name, display_label, data_type, column_name, mandatory)
+				VALUES (?, ?, ?, ?, ?, ?)
 				""",
-				attribute.columnName(),
+				objectName,
+				attribute.name(),
 				attribute.displayLabel(),
 				attribute.dataType().name(),
-				attribute.mandatory(),
-				objectName,
-				attribute.name());
-		if (updated == 0) {
-			this.jdbcTemplate.update("""
-					INSERT INTO attribute_customization
-						(object_name, attribute_name, column_name, display_label, data_type, mandatory)
-					VALUES (?, ?, ?, ?, ?, ?)
-					""",
-					objectName,
-					attribute.name(),
-					attribute.columnName(),
-					attribute.displayLabel(),
-					attribute.dataType().name(),
-					attribute.mandatory());
-		}
+				attribute.columnName(),
+				attribute.mandatory());
 	}
 
 }

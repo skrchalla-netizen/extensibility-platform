@@ -15,10 +15,13 @@ public class ObjectMetadataService {
 
 	private final CustomizationRepository customizationRepository;
 
+	private final ColumnAllocator columnAllocator;
+
 	public ObjectMetadataService(BaseMetadataRepository baseMetadataRepository,
-			CustomizationRepository customizationRepository) {
+			CustomizationRepository customizationRepository, ColumnAllocator columnAllocator) {
 		this.baseMetadataRepository = baseMetadataRepository;
 		this.customizationRepository = customizationRepository;
+		this.columnAllocator = columnAllocator;
 	}
 
 	public ObjectDefinition get(String objectName) {
@@ -34,30 +37,28 @@ public class ObjectMetadataService {
 				base.extensionColumns());
 	}
 
-	public void saveCustomization(String objectName, AttributeDefinition customization) {
-		if (!customization.custom()) {
-			throw new IllegalArgumentException("Only custom attributes can be stored as customizations");
-		}
+	public AttributeDefinition createAttribute(String objectName, CreateAttributeRequest request) {
 		ObjectDefinition base = this.baseMetadataRepository.load(objectName);
-		boolean columnMatches = base.extensionColumns().stream()
-				.anyMatch((column) -> column.columnName().equals(customization.columnName())
-						&& column.dataType() == customization.dataType());
-		if (!columnMatches) {
-			throw new IllegalArgumentException("Column " + customization.columnName()
-					+ " is not an extension column of type " + customization.dataType());
-		}
-		boolean nameTaken = base.attributes().stream()
-				.anyMatch((attribute) -> attribute.name().equals(customization.name()));
+		List<AttributeDefinition> existing = new ArrayList<>(base.attributes());
+		existing.addAll(this.customizationRepository.findByObjectName(objectName));
+		boolean nameTaken = existing.stream()
+				.anyMatch((attribute) -> attribute.name().equals(request.name()));
 		if (nameTaken) {
-			throw new IllegalArgumentException("Attribute " + customization.name() + " is already defined");
+			throw new AttributeConflictException("Attribute " + request.name() + " is already defined");
 		}
-		boolean columnTaken = this.customizationRepository.findByObjectName(objectName).stream()
-				.anyMatch((attribute) -> attribute.columnName().equals(customization.columnName())
-						&& !attribute.name().equals(customization.name()));
-		if (columnTaken) {
-			throw new IllegalArgumentException("Extension column " + customization.columnName() + " is already assigned");
-		}
-		this.customizationRepository.save(objectName, customization);
+		List<String> usedColumns = existing.stream().map(AttributeDefinition::columnName).toList();
+		ExtensionColumn column = this.columnAllocator.allocate(request.dataType(), base.extensionColumns(),
+				usedColumns);
+		AttributeDefinition created = new AttributeDefinition(
+				request.name(),
+				column.columnName(),
+				request.displayLabel(),
+				request.dataType(),
+				request.mandatory(),
+				false,
+				true);
+		this.customizationRepository.insert(objectName, created);
+		return created;
 	}
 
 }
