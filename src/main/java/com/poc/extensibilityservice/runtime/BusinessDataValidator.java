@@ -97,11 +97,7 @@ public class BusinessDataValidator {
 			return value.longValueExact();
 		}
 		if (raw instanceof Double || raw instanceof Float) {
-			double value = ((Number) raw).doubleValue();
-			if (Double.isNaN(value) || Double.isInfinite(value) || value % 1 != 0) {
-				throw new IllegalArgumentException("value is not an integer");
-			}
-			return ((Number) raw).longValue();
+			return BigDecimal.valueOf(((Number) raw).doubleValue()).longValueExact();
 		}
 		if (raw instanceof String value) {
 			return Long.valueOf(value.trim());

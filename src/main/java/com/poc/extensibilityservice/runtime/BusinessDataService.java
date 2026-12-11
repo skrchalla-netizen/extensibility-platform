@@ -37,7 +37,7 @@ public class BusinessDataService {
 				.orElseThrow(() -> new IllegalStateException(
 						"Inserted " + objectName + " record " + id + " could not be read"));
 	}
-
+	@Transactional(readOnly = true)
 	public Map<String, Object> get(String objectName, String id) {
 		ObjectDefinition definition = this.objectMetadataService.get(objectName);
 		AttributeDefinition primaryKey = primaryKey(definition);
